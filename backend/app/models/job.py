@@ -1,4 +1,12 @@
-from sqlalchemy import Boolean, CheckConstraint, Float, String, Text
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    Float,
+    JSON,
+    String,
+    Text,
+    text,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.database import Base
@@ -39,5 +47,27 @@ class Job(Base):
 
     salary: Mapped[float | None] = mapped_column(
         Float,
+        nullable=True,
+    )
+    
+    seniority: Mapped[str | None] = mapped_column(
+        String(20),
+        nullable=True,
+    )
+
+    skills: Mapped[list[str]] = mapped_column(
+        JSON,
+        default=list,
+        server_default=text("'[]'"),
+        nullable=False,
+    )
+
+    location: Mapped[str | None] = mapped_column(
+        String(150),
+        nullable=True,
+    )
+
+    experience_required: Mapped[str | None] = mapped_column(
+        Text,
         nullable=True,
     )

@@ -97,3 +97,41 @@ def test_delete_job(client):
     response = client.get(f"/jobs/{job_id}")
 
     assert response.status_code == 404
+    
+def test_create_job_with_analysis_fields(client):
+    response = client.post(
+        "/jobs/",
+        json={
+            "company": "Acme",
+            "position": "Python Developer",
+            "description": "Python and FastAPI required",
+            "remote": True,
+            "seniority": "Junior",
+            "skills": ["Python", "FastAPI"],
+            "location": "LATAM",
+            "experience_required": "1 year",
+        },
+    )
+
+    assert response.status_code == 201
+
+    job_id = response.json()["id"]
+
+    saved_job = client.get(f"/jobs/{job_id}")
+
+    assert saved_job.status_code == 200
+
+    data = saved_job.json()
+
+    assert data["seniority"] == "Junior"
+    assert data["skills"] == ["Python", "FastAPI"]
+    assert data["location"] == "LATAM"
+    assert data["experience_required"] == "1 year"
+    
+def test_update_job_rejects_null_company(client):
+    response = client.patch(
+        "/jobs/1",
+        json={"company": None},
+    )
+
+    assert response.status_code == 422
